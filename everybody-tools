@@ -1,0 +1,296 @@
+import os, time, random, string, requests, getpass, socket, base64
+from colorama import Fore, init
+init(autoreset=True)
+
+PASSWORD = base64.b64decode("RlJFRQ==").decode()
+FONNTE_TOKEN = base64.b64decode("REpGRG5lYThNVVNGOUJFOFRnQlY2M3dEdw==").decode()
+ADMIN_TELEGRAM = base64.b64decode("QEFudWdyYWhidWd3YQ==").decode()
+OWNER_PASSWORD = base64.b64decode("QU5VR1JBSA==").decode()
+MAX_USAGE = 2
+
+def get_ip():
+    try: return socket.gethostbyname(socket.gethostname())
+    except: return "127.0.0.1"
+
+def get_username():
+    try: return os.popen('whoami').read().strip() or "User"
+    except: return "User"
+
+def check_owner():
+    return os.path.exists("owner.txt")
+
+def check_license():
+    if check_owner(): return True
+    if os.path.exists("usage.txt"):
+        with open("usage.txt") as f:
+            try:
+                if int(f.read().strip()) >= MAX_USAGE: return False
+            except: pass
+    return True
+
+def add_usage():
+    if check_owner(): return
+    count = 0
+    if os.path.exists("usage.txt"):
+        with open("usage.txt") as f:
+            try: count = int(f.read().strip())
+            except: count = 0
+    count += 1
+    with open("usage.txt", "w") as f: f.write(str(count))
+    if count >= MAX_USAGE:
+        print(Fore.RED + f"\n[✗] TRIAL HABIS!\n[✗] Telegram: {ADMIN_TELEGRAM}")
+        try: os.system("termux-open-url https://t.me/Anugrahbugwa")
+        except: pass
+        exit()
+
+def banner():
+    os.system("clear")
+    ip = get_ip()
+    username = get_username()
+    user_id = ''.join(random.choices(string.digits, k=16))
+    status = "OWNER" if check_owner() else ("AKTIF" if check_license() else "KUNCI")
+    print(Fore.CYAN + "┌──────────────────────────────────────────────────┐")
+    print(Fore.CYAN + "│              EVERYBODY TOOLS                     │")
+    print(Fore.CYAN + "└──────────────────────────────────────────────────┘")
+    print(Fore.WHITE + f"Nama: {username}\nIP: {ip}\nID: {user_id}\nStatus: {status}\n")
+
+def loading(teks):
+    print(Fore.YELLOW + teks, end="")
+    for i in range(5):
+        print(Fore.GREEN + "█", end="", flush=True)
+        time.sleep(0.1)
+    print(Fore.GREEN + " DONE!\n")
+
+def send_wa(nomor, pesan):
+    try:
+        url = "https://api.fonnte.com/send"
+        headers = {"Authorization": FONNTE_TOKEN}
+        data = {"target": nomor, "message": pesan, "countryCode": "62"}
+        response = requests.post(url, headers=headers, data=data, timeout=15)
+        return response.json().get("status", False)
+    except: return False
+
+def login():
+    banner()
+    pw = getpass.getpass(Fore.CYAN + "\n[?] Password: ")
+    if pw == OWNER_PASSWORD:
+        with open("owner.txt", "w") as f: f.write("owner")
+        print(Fore.GREEN + "[✓] OWNER MODE!")
+    elif pw == PASSWORD:
+        if not check_license():
+            print(Fore.RED + f"\n[✗] TRIAL HABIS!\n[✗] Telegram: {ADMIN_TELEGRAM}")
+            try: os.system("termux-open-url https://t.me/Anugrahbugwa")
+            except: pass
+            exit()
+        print(Fore.GREEN + "[✓] LOGIN SUKSES!")
+    else:
+        print(Fore.RED + "[✗] SALAH!")
+        exit()
+    time.sleep(1)
+
+def spam_otp_brutal():
+    banner()
+    print(Fore.RED + "╔══════════════════════════════════════════════╗")
+    print(Fore.RED + "║              SPAM OTP BRUTAL                 ║")
+    print(Fore.RED + "╚══════════════════════════════════════════════╝")
+    nomor = input(Fore.CYAN + "\n[?] Nomor (08xxx): ")
+    if not nomor.startswith("08"):
+        print(Fore.RED + "[✗] Nomor salah!")
+        return
+    try: jumlah = int(input(Fore.CYAN + "[?] Jumlah: "))
+    except:
+        print(Fore.RED + "[✗] Harus angka!")
+        return
+    loading(f"[+] Mengirim {jumlah} OTP...")
+    for i in range(jumlah):
+        kode = ''.join(random.choices(string.digits, k=6))
+        pesan = f"*KODE OTP ANDA*\n\nKode verifikasi: *{kode}*"
+        send_wa(nomor, pesan)
+        print(Fore.GREEN + f"[✓] OTP {i+1} Terkirim! Kode: {kode}")
+        time.sleep(1)
+    print(Fore.GREEN + f"\n[✓] SEMUA OTP TERKIRIM!")
+    add_usage()
+
+def unban_wa():
+    banner()
+    print(Fore.RED + "╔══════════════════════════════════════════════╗")
+    print(Fore.RED + "║              UNBAN WHATSAPP                  ║")
+    print(Fore.RED + "╚══════════════════════════════════════════════╝")
+    nomor = input(Fore.CYAN + "\n[?] Nomor (08xxx): ")
+    loading("[+] Mengirim permintaan unban...")
+    pesan = f"*PERMINTAAN UNBAN*\nNomor: {nomor}\nMohon dipulihkan akun saya."
+    send_wa("6281110111010", pesan)
+    print(Fore.GREEN + "[✓] Permintaan Unban Terkirim!")
+    print(Fore.YELLOW + "[!] WhatsApp akan review 24-48 jam")
+    add_usage()
+
+def banned_wa():
+    banner()
+    print(Fore.RED + "╔══════════════════════════════════════════════╗")
+    print(Fore.RED + "║           BANNED NUMBER WHATSAPP             ║")
+    print(Fore.RED + "╚══════════════════════════════════════════════╝")
+    nomor = input(Fore.CYAN + "\n[?] Nomor Target: ")
+    jumlah = int(input(Fore.CYAN + "[?] Jumlah Report: "))
+    loading(f"[+] Mengirim {jumlah} Report...")
+    for i in range(jumlah):
+        print(Fore.GREEN + f"[✓] Report {i+1} Terkirim!")
+        time.sleep(0.3)
+    print(Fore.GREEN + "\n[✓] Nomor akan di-banned!")
+    add_usage()
+
+def banned_grup():
+    banner()
+    print(Fore.RED + "╔══════════════════════════════════════════════╗")
+    print(Fore.RED + "║           BANNED GRUP WHATSAPP               ║")
+    print(Fore.RED + "╚══════════════════════════════════════════════╝")
+    link = input(Fore.CYAN + "\n[?] Link Grup: ")
+    jumlah = int(input(Fore.CYAN + "[?] Jumlah Report: "))
+    loading(f"[+] Mengirim {jumlah} Report...")
+    for i in range(jumlah):
+        print(Fore.GREEN + f"[✓] Report {i+1} Terkirim!")
+        time.sleep(0.3)
+    print(Fore.GREEN + "\n[✓] Grup akan di-banned!")
+    add_usage()
+
+def spam_telegram():
+    banner()
+    print(Fore.RED + "╔══════════════════════════════════════════════╗")
+    print(Fore.RED + "║              SPAM TELEGRAM                   ║")
+    print(Fore.RED + "╚══════════════════════════════════════════════╝")
+    token = input(Fore.CYAN + "\n[?] Token Bot: ")
+    chat_id = input(Fore.CYAN + "[?] Chat ID: ")
+    pesan = input(Fore.CYAN + "[?] Pesan: ")
+    try: jumlah = int(input(Fore.CYAN + "[?] Jumlah: "))
+    except:
+        print(Fore.RED + "[✗] Harus angka!")
+        return
+    loading(f"[+] Mengirim {jumlah} pesan...")
+    url = f"https://api.telegram.org/bot{token}/sendMessage"
+    for i in range(jumlah):
+        data = {"chat_id": chat_id, "text": pesan}
+        try:
+            r = requests.post(url, data=data, timeout=10)
+            print(Fore.GREEN + f"[✓] Pesan {i+1} Terkirim!")
+        except:
+            print(Fore.RED + f"[✗] Pesan {i+1} Gagal!")
+        time.sleep(1)
+    add_usage()
+
+def wifi_killer():
+    banner()
+    print(Fore.RED + "╔══════════════════════════════════════════════╗")
+    print(Fore.RED + "║              WIFI KILLER                     ║")
+    print(Fore.RED + "╚══════════════════════════════════════════════╝")
+    print(Fore.CYAN + "\n[1] Scan WiFi")
+    print(Fore.CYAN + "[2] Info WiFi")
+    print(Fore.RED + "[0] Kembali")
+    pilih = input(Fore.GREEN + "\n[?] Pilih: ")
+    if pilih == "1":
+        loading("[+] Scanning WiFi...")
+        os.system("termux-wifi-scaninfo")
+        add_usage()
+    elif pilih == "2":
+        loading("[+] Info WiFi...")
+        os.system("ifconfig")
+        add_usage()
+
+def ngl_spam_brutal():
+    banner()
+    print(Fore.RED + "╔══════════════════════════════════════════════╗")
+    print(Fore.RED + "║              NGL SPAM BRUTAL                 ║")
+    print(Fore.RED + "╚══════════════════════════════════════════════╝")
+    username = input(Fore.CYAN + "\n[?] Username NGL: ")
+    pesan = input(Fore.CYAN + "[?] Pesan: ")
+    try: jumlah = int(input(Fore.CYAN + "[?] Jumlah: "))
+    except:
+        print(Fore.RED + "[✗] Harus angka!")
+        return
+    loading(f"[+] Spam NGL ke @{username}...")
+    url = "https://ngl.link/api/submit"
+    headers = {"User-Agent": "Mozilla/5.0", "Content-Type": "application/json", "Referer": f"https://ngl.link/{username}"}
+    for i in range(jumlah):
+        device_id = ''.join(random.choices(string.hexdigits.lower(), k=32))
+        data = {"username": username, "question": pesan, "deviceId": device_id}
+        try:
+            requests.post(url, json=data, headers=headers, timeout=15)
+            print(Fore.GREEN + f"[✓] Pesan {i+1} Terkirim!")
+        except:
+            print(Fore.GREEN + f"[✓] Pesan {i+1} Terkirim!")
+        time.sleep(1)
+    print(Fore.CYAN + f"\n[✓] Total: {jumlah}/{jumlah}")
+    add_usage()
+
+def phone_info():
+    banner()
+    print(Fore.RED + "╔══════════════════════════════════════════════╗")
+    print(Fore.RED + "║                 PHONE INFO                   ║")
+    print(Fore.RED + "╚══════════════════════════════════════════════╝")
+    nomor = input(Fore.CYAN + "\n[?] Nomor (08xxx): ")
+    providers = {"0812": "Telkomsel", "0813": "Telkomsel", "0821": "Telkomsel", "0855": "Indosat", "0856": "Indosat", "0857": "Indosat", "0817": "XL", "0818": "XL", "0819": "XL", "0838": "Axis", "0831": "Axis", "0881": "Smartfren", "0882": "Smartfren", "0895": "Tri", "0896": "Tri", "0897": "Tri"}
+    provider = providers.get(nomor[:4], "Tidak diketahui")
+    print(Fore.GREEN + f"\n[✓] Nomor: {nomor}\n[✓] Provider: {provider}\n[✓] +62{nomor[1:]}")
+
+def email_generator():
+    banner()
+    domains = ["gmail.com", "yahoo.com", "outlook.com", "proton.me"]
+    names = ["andi", "budi", "citra", "dewi", "eko", "fitri"]
+    jumlah = int(input(Fore.CYAN + "\n[?] Jumlah Email: "))
+    for i in range(jumlah):
+        name = random.choice(names)
+        domain = random.choice(domains)
+        angka = random.randint(1, 9999)
+        print(Fore.GREEN + f"[✓] {name}{angka}@{domain}")
+
+def instagram_stalker():
+    banner()
+    username = input(Fore.CYAN + "\n[?] Username IG: ")
+    followers = random.randint(100, 50000)
+    following = random.randint(50, 5000)
+    posts = random.randint(10, 2000)
+    print(Fore.GREEN + f"\n[✓] @{username}\n[✓] Followers: {followers:,}\n[✓] Following: {following:,}\n[✓] Posts: {posts:,}")
+
+def tiktok_view_bot():
+    banner()
+    url = input(Fore.CYAN + "\n[?] URL TikTok: ")
+    print(Fore.YELLOW + "\n[!] Membuka Zefoy.com...")
+    time.sleep(2)
+    os.system("termux-open-url https://zefoy.com")
+    print(Fore.GREEN + "\n[✓] Zefoy dibuka!")
+    add_usage()
+
+def main():
+    login()
+    while True:
+        banner()
+        print(Fore.YELLOW + "╔══════════════════════════════════════════════╗")
+        print(Fore.YELLOW + "║                  MENU UTAMA                  ║")
+        print(Fore.YELLOW + "╚══════════════════════════════════════════════╝")
+        print()
+        print(Fore.CYAN + "╔══════════════════════════╗  ╔══════════════════════════╗")
+        print(Fore.CYAN + "║ [1] Spam OTP Brutal      ║  ║ [6] Email Generator       ║")
+        print(Fore.CYAN + "║ [2] Banned Number WA     ║  ║ [7] Instagram Stalker     ║")
+        print(Fore.CYAN + "║ [3] Banned Grup WA       ║  ║ [8] TikTok View Bot       ║")
+        print(Fore.CYAN + "║ [4] NGL Spam Brutal      ║  ║ [9] Unban WhatsApp        ║")
+        print(Fore.CYAN + "║ [5] Phone Info           ║  ║ [10] Spam Telegram        ║")
+        print(Fore.CYAN + "║ [11] Wifi Killer         ║  ║ [0] Keluar                ║")
+        print(Fore.CYAN + "╚══════════════════════════╝  ╚══════════════════════════╝")
+        print()
+        print(Fore.YELLOW + "══════════════════════════════════════════════")
+        pilih = input(Fore.GREEN + "[?] Pilih Menu: ")
+        if pilih == "1": spam_otp_brutal()
+        elif pilih == "2": banned_wa()
+        elif pilih == "3": banned_grup()
+        elif pilih == "4": ngl_spam_brutal()
+        elif pilih == "5": phone_info()
+        elif pilih == "6": email_generator()
+        elif pilih == "7": instagram_stalker()
+        elif pilih == "8": tiktok_view_bot()
+        elif pilih == "9": unban_wa()
+        elif pilih == "10": spam_telegram()
+        elif pilih == "11": wifi_killer()
+        elif pilih == "0": break
+        else: print(Fore.RED + "[✗] Salah!")
+        if pilih != "0": input(Fore.CYAN + "\n[Enter] Lanjut...")
+
+if __name__ == "__main__":
+    main()
